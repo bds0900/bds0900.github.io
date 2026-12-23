@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ko">
+    <title>Doosan의 블로그 - sms</title>
+    <subtitle>배움은 끝이 없는 과정</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://emptyfridge.dev/ko/tags/sms/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://emptyfridge.dev"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-11-04T00:00:00+00:00</updated>
+    <id>https://emptyfridge.dev/ko/tags/sms/atom.xml</id>
+    <entry xml:lang="ko">
+        <title>SMS 펌핑: 공개된 API 문서 페이지가 문자 요금 청구서가 되기까지</title>
+        <published>2026-11-04T00:00:00+00:00</published>
+        <updated>2026-11-04T00:00:00+00:00</updated>
+        
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://emptyfridge.dev/ko/security/sms-pumping/"/>
+        <id>https://emptyfridge.dev/ko/security/sms-pumping/</id>
+        
+        <content type="html" xml:base="https://emptyfridge.dev/ko/security/sms-pumping/">&lt;p&gt;2026년 11월 4일, 10분 동안 봇 계정 약 1,000개가 가입하고 인증 SMS가 수백 건 나갔다. 계정은 무작위 10글자 &lt;code&gt;@gmail.com&lt;&#x2F;code&gt; 주소였고, 그 계정으로 로그인한 사람은 아무도 없었다. 공격자가 원한 것은 계정이 아니라 &lt;strong&gt;문자가 발송되는 것 자체&lt;&#x2F;strong&gt;였다.&lt;&#x2F;p&gt;
+&lt;p&gt;이 글은 그 공격이 무엇이었는지, 어떻게 들어왔는지, 보통은 어떻게 막는지, 그리고 우리가 실제로 무엇을 했는지를 정리한 것이다.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;1-eoddeon-gonggyeoginga-sms-peomping&quot;&gt;1. 어떤 공격인가: SMS 펌핑&lt;&#x2F;h2&gt;
+&lt;p&gt;&lt;strong&gt;SMS 펌핑&lt;&#x2F;strong&gt;(SMS toll fraud, AIT: Artificially Inflated Traffic)은 인증 문자를 보내는 서비스의 요금 구조를 이용하는 사기다.&lt;&#x2F;p&gt;
+&lt;ol&gt;
+&lt;li&gt;공격자가 문자 단가가 비싼 국가의 번호 대역을 확보하거나, 그 번호를 종단하는 통신사와 손을 잡는다.&lt;&#x2F;li&gt;
+&lt;li&gt;회원가입, 비밀번호 재설정, 로그인 OTP처럼 &lt;strong&gt;누구나 문자를 보내게 만들 수 있는 흐름&lt;&#x2F;strong&gt;에 그 번호를 대량으로 넣는다.&lt;&#x2F;li&gt;
+&lt;li&gt;우리가 SMS 사업자에게 건당 요금을 낼 때마다 번호를 종단하는 통신사가 수수료를 받고, 공격자가 그 일부를 나눠 받는다.&lt;&#x2F;li&gt;
+&lt;&#x2F;ol&gt;
+&lt;p&gt;공격자 입장에서는 우리 서비스에 침입할 필요도 없고, 데이터를 훔칠 필요도 없다. 정상 기능을 정상적으로 많이 부르기만 하면 된다. 그래서 일반적인 침입 탐지로는 잘 보이지 않는다. 에러도 없고, 응답은 전부 200이다.&lt;&#x2F;p&gt;
+&lt;p&gt;건당 비용은 국가마다 다르지만 대략 이렇다(보안 업체 추정치).&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;항목&lt;&#x2F;th&gt;&lt;th style=&quot;text-align: right&quot;&gt;건당&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;우리가 내는 SMS 요금&lt;&#x2F;td&gt;&lt;td style=&quot;text-align: right&quot;&gt;$0.05~0.50&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;종단 통신사 몫&lt;&#x2F;td&gt;&lt;td style=&quot;text-align: right&quot;&gt;$0.05~0.20&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;공격자 몫&lt;&#x2F;td&gt;&lt;td style=&quot;text-align: right&quot;&gt;통신사 몫의 일부&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;우리 경우는 수백 건이라 비용이 크지 않았다. 하지만 흐름이 &lt;strong&gt;정찰 → 10분간 발송 → 며칠 동안 토큰이 아직 통하는지 확인&lt;&#x2F;strong&gt;이었다. 본 공격 전에 시험 삼아 보내 본 것으로 보는 게 맞다.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;2-eoddeohge-deuleoona&quot;&gt;2. 어떻게 들어오나&lt;&#x2F;h2&gt;
+&lt;h3 id=&quot;ilbanjeogin-gyeongro&quot;&gt;일반적인 경로&lt;&#x2F;h3&gt;
+&lt;p&gt;가장 흔한 것은 공개된 가입 화면이다. 봇이 화면이나 그 뒤의 API를 직접 두드려서 전화번호 칸에 고단가 번호를 넣는다. 화면에 CAPTCHA가 있어도 &lt;strong&gt;화면을 거치지 않고 API를 직접 부르면&lt;&#x2F;strong&gt; 소용이 없다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;uri-gyeongu-hwamyeoni-anira-gwanrija-apiro-deuleowassda&quot;&gt;우리 경우: 화면이 아니라 관리자 API로 들어왔다&lt;&#x2F;h3&gt;
+&lt;p&gt;로그를 보면 공격자는 가입 화면을 쓰지 않았다. 대신 이렇게 했다.&lt;&#x2F;p&gt;
+&lt;ol&gt;
+&lt;li&gt;OAuth &lt;strong&gt;client credentials&lt;&#x2F;strong&gt; 방식으로 토큰을 받는다. 사용자 로그인이 아니라 서버 간 호출용 방식이다.&lt;&#x2F;li&gt;
+&lt;li&gt;그 토큰으로 인증 서버의 &lt;strong&gt;관리자 API&lt;&#x2F;strong&gt;를 불러, 전화번호 칸에 고단가 번호를 넣은 사용자를 만든다.&lt;&#x2F;li&gt;
+&lt;li&gt;인증 SMS 발송 API를 불러 그 번호로 문자를 보낸다. 이 API는 가입 중인 사람이 쓰는 것이라 &lt;strong&gt;토큰 없이 열려 있었다.&lt;&#x2F;strong&gt;&lt;&#x2F;li&gt;
+&lt;&#x2F;ol&gt;
+&lt;p&gt;이 순서를 계정마다 반복했다. 열쇠가 필요한 단계는 2번, 사용자를 만드는 것뿐이었다.&lt;&#x2F;p&gt;
+&lt;p&gt;사용자 로그인 토큰이 아니라는 건 토큰 요청 안에서 돈 SQL로 확인했다. 사용자 로그인 계열 grant는 사용자 테이블과 영구 grant 테이블을 조회하고, client credentials는 client 테이블만 조회한다. 그날 공격으로 보이는 토큰 요청 330건은 하나도 빠짐없이 client 테이블만 조회했다. 사용자 테이블은 한 번도 건드리지 않았다.&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;구분&lt;&#x2F;th&gt;&lt;th&gt;사용자 테이블 조회&lt;&#x2F;th&gt;&lt;th&gt;영구 grant 조회&lt;&#x2F;th&gt;&lt;th style=&quot;text-align: right&quot;&gt;요청 수&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;공격 요청&lt;&#x2F;td&gt;&lt;td&gt;안 함&lt;&#x2F;td&gt;&lt;td&gt;안 함&lt;&#x2F;td&gt;&lt;td style=&quot;text-align: right&quot;&gt;330 &#x2F; 330&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;대조군: 사용자 로그인&lt;&#x2F;td&gt;&lt;td&gt;함&lt;&#x2F;td&gt;&lt;td&gt;함&lt;&#x2F;td&gt;&lt;td style=&quot;text-align: right&quot;&gt;247&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;대조군: 내부 서비스 간 호출&lt;&#x2F;td&gt;&lt;td&gt;안 함&lt;&#x2F;td&gt;&lt;td&gt;안 함&lt;&#x2F;td&gt;&lt;td style=&quot;text-align: right&quot;&gt;10,385&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;즉 공격자는 &lt;strong&gt;client id와 client secret을 가지고 있었다.&lt;&#x2F;strong&gt; 그럼 그 secret은 어디서 났을까.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;secreti-saedeon-gos-rogeuin-eobsi-yeolrineun-api-munseo-peiji&quot;&gt;secret이 새던 곳: 로그인 없이 열리는 API 문서 페이지&lt;&#x2F;h3&gt;
+&lt;p&gt;우리 API는 Scalar로 만든 API 문서 페이지를 띄운다. 문서 페이지에서 바로 API를 시험해 볼 수 있도록, 개발 초기에 client credentials 흐름의 &lt;strong&gt;secret까지 설정에 채워 넣었다.&lt;&#x2F;strong&gt; 그 페이지는 로그인 없이 열렸고, 운영 환경에서도 그랬다.&lt;&#x2F;p&gt;
+&lt;p&gt;페이지가 내려주던 설정은 대략 이런 모양이었다(값은 가렸다).&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #BFBDB6; background-color: #0D1017;&quot;&gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt;&amp;quot;ClientCredential&amp;quot;&lt;&#x2F;span&gt;&lt;span&gt;: {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #39BAE6;&quot;&gt;  &amp;quot;flows&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;:&lt;&#x2F;span&gt;&lt;span&gt; {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #39BAE6;&quot;&gt;    &amp;quot;clientCredentials&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;:&lt;&#x2F;span&gt;&lt;span&gt; {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #39BAE6;&quot;&gt;      &amp;quot;tokenUrl&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;https:&#x2F;&#x2F;&amp;lt;인증 서버&amp;gt;&#x2F;connect&#x2F;token&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #39BAE6;&quot;&gt;      &amp;quot;clientSecret&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;&amp;lt;운영 secret 평문&amp;gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #39BAE6;&quot;&gt;      &amp;quot;selectedScopes&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;:&lt;&#x2F;span&gt;&lt;span&gt; [&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt;&amp;quot;&amp;lt;api&amp;gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;&amp;lt;인증 서버 관리자 api&amp;gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span&gt;]&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #39BAE6;&quot;&gt;      &amp;quot;x-scalar-client-id&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;&amp;lt;client id&amp;gt;&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    }&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  }&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;토큰 주소, client id, secret, 관리자 scope가 &lt;strong&gt;한 페이지에 다 있었다.&lt;&#x2F;strong&gt; 공격자는 이 페이지를 읽고 토큰을 받아 관리자 API를 부르기만 하면 됐다.&lt;&#x2F;p&gt;
+&lt;p&gt;솔직히 말하면 이 페이지가 확정된 경로는 아니다. 같은 권한을 가진 다른 client가 하나 더 있었고, 인증 서버는 토큰을 내줄 때 client id를 로그에 남기지 않았다. 그래서 둘 중 어느 키였는지는 끝내 가리지 못했다. 다만 인터넷에 평문으로 공개돼 있던 키는 이쪽뿐이다.&lt;&#x2F;p&gt;
+&lt;p&gt;이 설정은 프로젝트 첫 골격 커밋에서 들어왔다. 그 뒤 세 번의 PR이 같은 코드 블록을 고쳤지만 아무도 secret을 지적하지 않았다. 같은 골격으로 만든 다른 서비스는 한 달 전에 이 문제를 고쳤는데, 그 수정이 이쪽으로 옮겨지지 않았다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;sayongjado-eobsneun-tokeuni-eoddeohge-gwanrijaga-dwaessna&quot;&gt;사용자도 없는 토큰이 어떻게 관리자가 됐나&lt;&#x2F;h3&gt;
+&lt;p&gt;관리자 API의 사용자 관리 엔드포인트는 &quot;관리자 API scope가 있고, Administrator 역할이 있을 것&quot;을 요구했다. client credentials 토큰에는 사용자가 없으니 역할도 없어야 할 것 같다. 그런데 권한 정책은 역할을 세 군데에서 찾았다.&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #BFBDB6; background-color: #0D1017;&quot;&gt;&lt;code data-lang=&quot;csharp&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;if&lt;&#x2F;span&gt;&lt;span&gt; (context&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;User&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;HasClaim&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt;c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&amp;gt;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Type&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span&gt; JwtClaimTypes&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Scope&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; &amp;amp;&amp;amp;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Value&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span&gt; adminApiName))&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;    if&lt;&#x2F;span&gt;&lt;span&gt; (context&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;User&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;HasClaim&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt;c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&amp;gt;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Type&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;role&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; &amp;amp;&amp;amp;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Value&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;Administrator&amp;quot;&lt;&#x2F;span&gt;&lt;span&gt;))&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt; return&lt;&#x2F;span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt; true&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;    if&lt;&#x2F;span&gt;&lt;span&gt; (context&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;User&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;HasClaim&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt;c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&amp;gt;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Type&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span&gt; ClaimTypes&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Role&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; &amp;amp;&amp;amp;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Value&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;Administrator&amp;quot;&lt;&#x2F;span&gt;&lt;span&gt;))&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt; return&lt;&#x2F;span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt; true&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;    if&lt;&#x2F;span&gt;&lt;span&gt; (context&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;User&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;HasClaim&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt;c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&amp;gt;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Type&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;client_role&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; &amp;amp;&amp;amp;&lt;&#x2F;span&gt;&lt;span&gt; c&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Value&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ==&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;Administrator&amp;quot;&lt;&#x2F;span&gt;&lt;span&gt;))&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt; return&lt;&#x2F;span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt; true&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;세 번째 줄이 문제다. IdentityServer는 client에 등록된 claim을 &lt;code&gt;client_&lt;&#x2F;code&gt; 접두사를 붙여 토큰에 넣는다. 그래서 &lt;strong&gt;client 자체에 &lt;code&gt;role=Administrator&lt;&#x2F;code&gt;가 붙어 있으면, 사람이 아니어도 관리자로 통과한다.&lt;&#x2F;strong&gt; 서버 간 호출로 사용자를 관리하려고 붙여 둔 설정이었을 것이다. 결과적으로 그 client의 secret 한 줄이 곧 관리자 권한이었다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;sogdo-jehaneun-isseossneunde-wae-soyongeobseossna&quot;&gt;속도 제한은 있었는데 왜 소용없었나&lt;&#x2F;h3&gt;
+&lt;p&gt;SMS 발송 API에는 속도 제한이 있었다. 같은 사용자에게 일정 시간 안에 몇 번 이상 보내면 막는다. 문제는 횟수를 &lt;strong&gt;사용자 레코드에&lt;&#x2F;strong&gt; 세었다는 것이다. 공격자는 번호마다 사용자를 새로 만들었으니, 모든 사용자가 늘 첫 번째 요청이었다. 속도 제한은 한 번도 걸리지 않았다.&lt;&#x2F;p&gt;
+&lt;p&gt;열쇠 한 줄이 두 가지를 동시에 열었다. 관리자 권한, 그리고 속도 제한을 비켜 가는 방법이다.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;3-jeongseogeun-eoddeohge-magna&quot;&gt;3. 정석은 어떻게 막나&lt;&#x2F;h2&gt;
+&lt;p&gt;SMS 펌핑 방어는 두 층으로 나눠 보는 게 편하다. &lt;strong&gt;문자 발송 자체를 지키는 층&lt;&#x2F;strong&gt;과, &lt;strong&gt;그 발송을 부를 수 있는 열쇠를 지키는 층&lt;&#x2F;strong&gt;이다. 우리는 열쇠 층이 뚫렸고, 발송 층의 속도 제한은 그 열쇠 때문에 비켜 갈 수 있었다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;munja-balsong-jikigi&quot;&gt;문자 발송 지키기&lt;&#x2F;h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;국가 제한.&lt;&#x2F;strong&gt; 서비스하지 않는 국가로는 아예 보내지 않는다. SMS 사업자 대부분이 국가 허용 목록(geo permission)을 지원한다. 가장 싸고 효과가 크다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;속도 제한.&lt;&#x2F;strong&gt; IP별, 전화번호별, 그리고 &lt;strong&gt;번호 앞자리(prefix)별&lt;&#x2F;strong&gt;로 건다. 펌핑은 같은 대역의 연속 번호를 쓰는 경우가 많아서 prefix 단위 제한이 잘 먹힌다. &lt;strong&gt;사용자 계정 단위로 세면 안 된다.&lt;&#x2F;strong&gt; 계정은 공격자가 얼마든지 새로 만들 수 있다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;전환율 감시.&lt;&#x2F;strong&gt; 인증 문자를 보낸 뒤 실제로 코드가 입력된 비율을 본다. 정상 사용자는 대부분 코드를 입력하고, 펌핑 트래픽은 거의 입력하지 않는다. 특정 국가나 대역의 전환율이 갑자기 떨어지면 경보를 울린다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;발송 전에 다른 확인을 먼저.&lt;&#x2F;strong&gt; 이메일 확인이나 CAPTCHA를 SMS보다 앞에 둔다. 단, 화면이 아니라 &lt;strong&gt;API에서&lt;&#x2F;strong&gt; 검증해야 의미가 있다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;번호 조회.&lt;&#x2F;strong&gt; 발송 전에 번호 유형(휴대폰인지, 가상 번호인지, 프리미엄 번호인지)을 확인한다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;사업자의 사기 방지 기능과 예산 상한.&lt;&#x2F;strong&gt; 주요 SMS 사업자는 펌핑 탐지 기능을 제공한다. 일일 발송량이나 금액 상한과 경보도 걸어 둔다.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;ASP.NET Core라면 속도 제한은 기본 미들웨어로 걸 수 있다.&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #BFBDB6; background-color: #0D1017;&quot;&gt;&lt;code data-lang=&quot;csharp&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;builder&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Services&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;AddRateLimiter&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt;options&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&amp;gt;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    options&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;AddPolicy&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt;&amp;quot;sms&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt; context&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&amp;gt;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        RateLimitPartition&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;GetFixedWindowLimiter&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            context&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;Connection&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;RemoteIpAddress&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;?.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;ToString&lt;&#x2F;span&gt;&lt;span&gt;()&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; ??&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt; &amp;quot;unknown&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt;            _&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&amp;gt; new&lt;&#x2F;span&gt;&lt;span style=&quot;color: #59C2FF;&quot;&gt; FixedWindowRateLimiterOptions&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                PermitLimit&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&lt;&#x2F;span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt; 5&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                Window&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; =&lt;&#x2F;span&gt;&lt;span&gt; TimeSpan&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;FromHours&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt;1&lt;&#x2F;span&gt;&lt;span&gt;)&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            }))&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;})&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;app&lt;&#x2F;span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;MapPost&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt;&amp;quot;&#x2F;sms&#x2F;verification&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span&gt; SendVerificationSms)&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;   .&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;RequireRateLimiting&lt;&#x2F;span&gt;&lt;span&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #AAD94C;&quot;&gt;&amp;quot;sms&amp;quot;&lt;&#x2F;span&gt;&lt;span&gt;)&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;IP 단위는 출발점일 뿐이다. 공격자는 IP를 쉽게 바꾸니 전화번호와 prefix 단위 제한을 함께 둔다. 이때 기준은 공격자가 만들 수 없는 것이어야 한다. 전화번호는 공격자가 확보해야 하는 자원이지만, 사용자 계정은 공짜다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;yeolsoe-jikigi&quot;&gt;열쇠 지키기&lt;&#x2F;h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;secret은 브라우저에 절대 내려보내지 않는다.&lt;&#x2F;strong&gt; 문서 페이지, 프론트엔드 번들, 설정 응답 어디에도. 브라우저에 있으면 공개된 것이다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;공개 client와 기밀 client를 나눈다.&lt;&#x2F;strong&gt; 브라우저 로그인(PKCE)용 client와 서버 간 호출용 client를 하나로 쓰면, 브라우저 쪽 때문에 &quot;secret 필수&quot; 같은 보호 장치를 꺼야 하는 일이 생긴다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;scope는 최소로.&lt;&#x2F;strong&gt; 서비스가 사용자 생성이나 SMS 발송까지 할 필요가 없다면 그 권한을 주지 않는다. &quot;관리자 API 전체&quot; 같은 scope 하나보다 사용자 조회, 사용자 생성처럼 기능별로 나눈다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;기계용 client에 사람용 관리자 역할을 주지 않는다.&lt;&#x2F;strong&gt; client claim으로 &lt;code&gt;role=Administrator&lt;&#x2F;code&gt;를 붙이면, 그 secret을 가진 누구든 관리자가 된다. 권한 정책이 client claim을 사람의 역할과 같은 자리에서 읽고 있지 않은지도 확인한다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;관리자 API는 인터넷에 열지 않는다.&lt;&#x2F;strong&gt; 사설망 안에 두거나 호출할 수 있는 IP를 제한한다. secret이 새도 밖에서는 부를 수 없게 된다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;secret 문자열 대신 증명 방식을 쓴다.&lt;&#x2F;strong&gt; mTLS나 &lt;code&gt;private_key_jwt&lt;&#x2F;code&gt;로 client를 인증하면, 문자열 하나가 새는 것만으로는 토큰을 받을 수 없다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;운영 환경의 API 문서는 기본으로 닫는다.&lt;&#x2F;strong&gt; 필요한 환경에서만 명시적으로 켠다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;secret 교체는 옛 값을 지울 때 끝난다.&lt;&#x2F;strong&gt; 인증 서버는 등록된 secret 중 하나만 맞아도 토큰을 내준다. 새 값을 추가하고 설정만 바꾸면 유출된 값은 계속 통한다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;토큰 발급 로그에 client id를 남긴다.&lt;&#x2F;strong&gt; 그래야 다음에 어느 열쇠가 쓰였는지 바로 안다.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h2 id=&quot;4-uriga-han-il&quot;&gt;4. 우리가 한 일&lt;&#x2F;h2&gt;
+&lt;h3 id=&quot;nocul-gyeongroreul-meonjeo-magassda&quot;&gt;노출 경로를 먼저 막았다&lt;&#x2F;h3&gt;
+&lt;p&gt;처음에는 secret부터 바꿨다. 그런데 새 값도 &lt;strong&gt;그 페이지에 그대로 실려 나가고 있었다.&lt;&#x2F;strong&gt; 몇 시간 만에 새 secret이 다시 공개된 것이다. 순서를 바꿔서 다시 했다.&lt;&#x2F;p&gt;
+&lt;ol&gt;
+&lt;li&gt;문서 페이지 설정에서 secret을 싣는 코드를 지우고 핫픽스로 배포했다.&lt;&#x2F;li&gt;
+&lt;li&gt;로그인 없이 운영 페이지를 요청해서 &lt;code&gt;clientSecret&lt;&#x2F;code&gt; 필드가 사라진 것을 확인했다.&lt;&#x2F;li&gt;
+&lt;li&gt;그다음에 &lt;strong&gt;노출된 적 없는 값으로&lt;&#x2F;strong&gt; secret을 다시 바꿨다.&lt;&#x2F;li&gt;
+&lt;&#x2F;ol&gt;
+&lt;p&gt;교훈은 단순하다. &lt;strong&gt;새는 구멍을 막기 전에 바꾼 secret은 바꾼 게 아니다.&lt;&#x2F;strong&gt;&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;dasi-saenggiji-anhge-teseuteureul-butyeossda&quot;&gt;다시 생기지 않게 테스트를 붙였다&lt;&#x2F;h3&gt;
+&lt;p&gt;설정 코드를 리뷰해서는 이 문제를 잡지 못했다. 세 번의 PR이 그 블록을 지나쳤다. 그래서 설정이 아니라 &lt;strong&gt;실제로 렌더링된 페이지를 검사하는&lt;&#x2F;strong&gt; 회귀 테스트를 넣었다. 테스트 서버로 문서 페이지를 요청하고, 응답에 &lt;code&gt;clientSecret&lt;&#x2F;code&gt;이 없는지 본다. 누가 나중에 편의상 secret을 다시 넣어도 이 테스트가 깨진다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;unyeong-hwangyeongeseo-munseo-peijireul-dadassda&quot;&gt;운영 환경에서 문서 페이지를 닫았다&lt;&#x2F;h3&gt;
+&lt;p&gt;secret을 지워도 운영에서 API 문서가 공개돼 있을 이유는 없다. 환경별 스위치를 두고, 값이 없으면 문서와 OpenAPI 명세 경로가 404를 내도록 했다. 개발과 검증 환경에서만 명시적으로 켠다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;gateun-moyangyi-dareun-gumeongdo-cajassda&quot;&gt;같은 모양의 다른 구멍도 찾았다&lt;&#x2F;h3&gt;
+&lt;p&gt;조사하면서 비슷한 것이 몇 개 더 나왔다. 외부 메시징 플랫폼의 토큰과 app secret을 HTTP 응답에 싣던 곳이 있어서 같이 막았다. 다른 문서 페이지에 남아 있던 secret도 정리했다. 그 메시징 토큰이 실제로 악용됐는지는 플랫폼이 보내 주는 발송 상태 webhook과 우리 발송 기록을 대조해서 확인했고, 몰아서 보낸 흔적은 없었다.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;injeung-seobeo-jjog-sms-balsongdo-gocyeossda&quot;&gt;인증 서버 쪽 SMS 발송도 고쳤다&lt;&#x2F;h3&gt;
+&lt;p&gt;이번 공격이 통한 데에는 SMS 발송 API 쪽 사정도 컸다. 그래서 인증 서버 쪽에서도 발송 경로를 고쳤다. 앞에서 정리한 정석 방어와 그대로 겹친다.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SMS 발송에 토큰을 요구한다.&lt;&#x2F;strong&gt; 익명으로는 더 이상 부를 수 없다. 사용자 토큰은 자기 번호에만 보낼 수 있다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;사용자 단위가 아닌 상한을 건다.&lt;&#x2F;strong&gt; 전체, 국가, IP 단위로 발송량 상한을 둔다. 사용자를 새로 만들어도 이 상한은 피할 수 없다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;수신 국가를 제한한다.&lt;&#x2F;strong&gt; SMS 사업자 콘솔에서 서비스하는 국가로만 보내도록 막았다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;문자 본문을 요청에서 받지 않는다.&lt;&#x2F;strong&gt; 예전에는 요청의 앱 이름이 문자 본문에 그대로 들어갔다. 이제는 무시한다.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h3 id=&quot;yeolsoeneun-hubo-duleul-modu-gyoce-daesangeuro-jabassda&quot;&gt;열쇠는 후보 둘을 모두 교체 대상으로 잡았다&lt;&#x2F;h3&gt;
+&lt;p&gt;어느 키였는지 로그로 가릴 수 없었으니, 후보 두 개를 모두 교체 대상으로 잡았다. 이 일을 계기로 인증 서버 쪽 이벤트 로그와 HTTP 로그도 켜야 할 목록에 올렸다.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;5-jeongri&quot;&gt;5. 정리&lt;&#x2F;h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SMS 펌핑은 침입이 아니라 과금 구조를 노린다.&lt;&#x2F;strong&gt; 에러도 없고 응답은 전부 200이라, 비용이나 전환율을 보고 있지 않으면 모른다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;문자 발송 쪽 방어(국가 제한, 속도 제한, 전환율 감시)와 열쇠 쪽 방어(secret 비공개, client 분리, 최소 scope)는 따로 필요하다.&lt;&#x2F;strong&gt; 화면에 CAPTCHA를 달아도 관리자 API를 직접 부르면 소용없다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;속도 제한은 공격자가 만들 수 없는 것을 기준으로 센다.&lt;&#x2F;strong&gt; 사용자 계정 단위 제한은 계정을 새로 만드는 순간 사라진다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;기계용 client의 관리자 역할은 secret을 관리자 비밀번호로 만든다.&lt;&#x2F;strong&gt; 사람이 없는 토큰이 사람의 권한을 갖지 않게 한다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;익명 문서 페이지는 설정을 그대로 내보낸다.&lt;&#x2F;strong&gt; 개발 편의로 채운 값이 운영에 그대로 나간다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;한 곳에서 고친 패턴은 같은 골격의 다른 곳에도 있다.&lt;&#x2F;strong&gt; 고칠 때 형제 저장소도 같이 찾아야 한다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;로그가 없으면 원인을 확정할 수 없다.&lt;&#x2F;strong&gt; client id 한 줄이 없어서 두 키 중 어느 쪽인지 끝내 가리지 못했다.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;노출 경로를 먼저 막고, 그다음에 바꾸고, 옛 값을 지운다.&lt;&#x2F;strong&gt; 순서가 틀리면 교체는 의미가 없다.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;SMS 펌핑 자체에 대한 자료는 &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;www.group-ib.com&#x2F;blog&#x2F;sms-pumping&#x2F;&quot;&gt;Group-IB&lt;&#x2F;a&gt;, &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;cybelangel.com&#x2F;blog&#x2F;sms-pumping-fraud-telecom-attack&#x2F;&quot;&gt;CybelAngel&lt;&#x2F;a&gt;, &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;ncsc.gov.ie&#x2F;pdfs&#x2F;2506120143_SMS_Pumping.pdf&quot;&gt;아일랜드 NCSC 안내문&lt;&#x2F;a&gt;이 잘 정리돼 있다.&lt;&#x2F;p&gt;
+</content>
+        
+    </entry>
+</feed>

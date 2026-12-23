@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <meta content="#ffffff" name="theme-color" />
+  <meta content="#da532c" name="msapplication-TileColor" />
+
+  
+  <link href='&#x2F;icons&#x2F;site.webmanifest' rel="manifest" />
+  
+  
+  <link color="#5bbad5" href='&#x2F;icons&#x2F;safari-pinned-tab.svg' rel="mask-icon" />
+  
+  
+  <link href='&#x2F;icons&#x2F;favicon-16x16.png' rel="icon" sizes="16x16" type="image/png" />
+  
+  
+  <link href='&#x2F;icons&#x2F;favicon-32x32.png' rel="icon" sizes="32x32" type="image/png" />
+  
+  
+  <link href='&#x2F;icons&#x2F;apple-touch-icon.png' rel="apple-touch-icon" sizes="180x180" />
+  
+
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galleria@1.6.1/dist/themes/folio/galleria.folio.min.css" integrity="sha384-+rY0QD+LRnTOquDMzGa9lXU6jIwdiQuwCJQ2cdcW0qeP/0UbjQCZlXnRsUMA+9pH" crossorigin="anonymous">
+  
+
+  
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1.9.1/css/academicons.min.css" integrity="sha384-FIue+PI4SsI9XfHCz8dBLg33b0c1fMJgNU3X//L26FYbGnlSEfWmNT7zgWc2N9b6" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css" integrity="sha256-AbA177XfpSnFEvgpYu1jMygiLabzPCJCRIBtR5jGc0k=" crossorigin="anonymous">
+  <link href="https://emptyfridge.dev/deep-thought.css" rel="stylesheet" />
+  
+<link href="https://emptyfridge.dev/code-highlighting.css" rel="stylesheet" />
+<style>
+  .language-toggle {
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .language-toggle .language-toggle__label {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .navbar-brand .navbar-item.is-size-5.has-text-weight-bold:empty::before {
+    content: "Doosan's Blog";
+  }
+</style>
+
+
+  <title>
+    
+Doosan의 블로그 | SMS 펌핑: 공개된 API 문서 페이지가 문자 요금 청구서가 되기까지
+
+  </title>
+
+  
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-L4HFLS5S5C"></script>
+  <script type="text/javascript">
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag("js", new Date());
+    gtag("config", "G-L4HFLS5S5C");
+  </script>
+  
+  
+
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/katex.min.css" integrity="sha384-R4558gYOUz8mP9YWpZJjofhk+zx0AS11p36HnD2ZKj/6JR5z27gSSULCNHIRReVs" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/katex.min.js" integrity="sha384-z1fJDqw8ZApjGO3/unPWUPsIymfsJmyrDVWC8Tv/a1HeOtGmkwNd/7xUS0Xcnvsx" crossorigin="anonymous"></script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/contrib/mathtex-script-type.min.js" integrity="sha384-jiBVvJ8NGGj5n7kJaiWwWp9AjC+Yh8rhZY3GtAX8yU28azcLgoRo4oukO87g7zDT" crossorigin="anonymous"></script>
+  
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/contrib/auto-render.min.js" integrity="sha384-+XBljXPPiv+OzfbB3cVmLHf4hdUFHlWNZN5spNQ7rmHTXpd7WvJum6fIACpNNfIR" crossorigin="anonymous"></script>
+  
+  
+</head>
+
+<body class="has-background-white">
+  <nav aria-label="section navigation" class="navbar is-light" role="navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item is-size-5 has-text-weight-bold" href="https:&#x2F;&#x2F;emptyfridge.dev">Doosan의 블로그</a>
+        <a aria-expanded="false" aria-label="menu" class="navbar-burger burger" data-target="navMenu" role="button">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="navbar-menu" id="navMenu">
+        <div class="navbar-end has-text-centered">
+          
+          
+          
+          
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko">
+            홈
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;cs">
+            CS
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;data_structure">
+            자료구조
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;algorithm">
+            알고리즘
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;rust">
+            Rust
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;csharp">
+            C#
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;projects">
+            토이 프로젝트
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;docker">
+            Docker
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;commands">
+            명령어
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;rabbitmq">
+            RabbitMQ
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;azure">
+            Azure
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;security">
+            보안
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;tags">
+            태그
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;ko&#x2F;categories">
+            카테고리
+          </a>
+          
+          
+          
+          <a class="navbar-item" id="nav-search" title="Search" data-target="#search-modal">
+            <span class="icon">
+              <i class="fas fa-search"></i>
+            </span>
+          </a>
+          <a class="navbar-item" id="dark-mode" title="Switch to dark theme">
+            <span class="icon">
+              <i class="fas fa-adjust"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  
+  
+
+  
+<section class="section">
+  <div class="container">
+    <div class="columns">
+      <div class="column is-8 is-offset-2">
+        <article class="box">
+          <h1 class="title">
+            SMS 펌핑: 공개된 API 문서 페이지가 문자 요금 청구서가 되기까지
+          </h1>
+          <p class="subtitle"></p>
+          <div class="columns is-multiline is-gapless">
+            <div class="column is-8">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="fas fa-user"></i>
+  </span>
+  <span>Doosan published on</span>
+  <span class="icon">
+    <i class="far fa-calendar-alt"></i>
+  </span>
+  <span><time datetime="2026-11-04">November 04, 2026</time></span>
+</span>
+
+            </div>
+            <div class="column is-4 has-text-right-desktop">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="far fa-clock"></i>
+  </span>
+  <span>9 min,</span>
+  <span class="icon">
+    <i class="fas fa-pencil-alt"></i>
+  </span>
+  <span>1626 words</span>
+</span>
+
+            </div>
+            <div class="column">
+              
+              
+<p>
+  Categories:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/categories/post/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-cube"></i>
+      </span>
+      <span>post</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+            <div class="column has-text-right-desktop">
+              
+              
+<p>
+  Tags:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/security/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>security</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/sms/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>sms</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/fraud/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>fraud</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/oauth/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>oauth</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/asp-net/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>asp.net</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/incident/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>incident</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+          </div>
+          <div class="content mt-2">
+            <p>2026년 11월 4일, 10분 동안 봇 계정 약 1,000개가 가입하고 인증 SMS가 수백 건 나갔다. 계정은 무작위 10글자 <code>@gmail.com</code> 주소였고, 그 계정으로 로그인한 사람은 아무도 없었다. 공격자가 원한 것은 계정이 아니라 <strong>문자가 발송되는 것 자체</strong>였다.</p>
+<p>이 글은 그 공격이 무엇이었는지, 어떻게 들어왔는지, 보통은 어떻게 막는지, 그리고 우리가 실제로 무엇을 했는지를 정리한 것이다.</p>
+<h2 id="1-eoddeon-gonggyeoginga-sms-peomping">1. 어떤 공격인가: SMS 펌핑</h2>
+<p><strong>SMS 펌핑</strong>(SMS toll fraud, AIT: Artificially Inflated Traffic)은 인증 문자를 보내는 서비스의 요금 구조를 이용하는 사기다.</p>
+<ol>
+<li>공격자가 문자 단가가 비싼 국가의 번호 대역을 확보하거나, 그 번호를 종단하는 통신사와 손을 잡는다.</li>
+<li>회원가입, 비밀번호 재설정, 로그인 OTP처럼 <strong>누구나 문자를 보내게 만들 수 있는 흐름</strong>에 그 번호를 대량으로 넣는다.</li>
+<li>우리가 SMS 사업자에게 건당 요금을 낼 때마다 번호를 종단하는 통신사가 수수료를 받고, 공격자가 그 일부를 나눠 받는다.</li>
+</ol>
+<p>공격자 입장에서는 우리 서비스에 침입할 필요도 없고, 데이터를 훔칠 필요도 없다. 정상 기능을 정상적으로 많이 부르기만 하면 된다. 그래서 일반적인 침입 탐지로는 잘 보이지 않는다. 에러도 없고, 응답은 전부 200이다.</p>
+<p>건당 비용은 국가마다 다르지만 대략 이렇다(보안 업체 추정치).</p>
+<table><thead><tr><th>항목</th><th style="text-align: right">건당</th></tr></thead><tbody>
+<tr><td>우리가 내는 SMS 요금</td><td style="text-align: right">$0.05~0.50</td></tr>
+<tr><td>종단 통신사 몫</td><td style="text-align: right">$0.05~0.20</td></tr>
+<tr><td>공격자 몫</td><td style="text-align: right">통신사 몫의 일부</td></tr>
+</tbody></table>
+<p>우리 경우는 수백 건이라 비용이 크지 않았다. 하지만 흐름이 <strong>정찰 → 10분간 발송 → 며칠 동안 토큰이 아직 통하는지 확인</strong>이었다. 본 공격 전에 시험 삼아 보내 본 것으로 보는 게 맞다.</p>
+<h2 id="2-eoddeohge-deuleoona">2. 어떻게 들어오나</h2>
+<h3 id="ilbanjeogin-gyeongro">일반적인 경로</h3>
+<p>가장 흔한 것은 공개된 가입 화면이다. 봇이 화면이나 그 뒤의 API를 직접 두드려서 전화번호 칸에 고단가 번호를 넣는다. 화면에 CAPTCHA가 있어도 <strong>화면을 거치지 않고 API를 직접 부르면</strong> 소용이 없다.</p>
+<h3 id="uri-gyeongu-hwamyeoni-anira-gwanrija-apiro-deuleowassda">우리 경우: 화면이 아니라 관리자 API로 들어왔다</h3>
+<p>로그를 보면 공격자는 가입 화면을 쓰지 않았다. 대신 이렇게 했다.</p>
+<ol>
+<li>OAuth <strong>client credentials</strong> 방식으로 토큰을 받는다. 사용자 로그인이 아니라 서버 간 호출용 방식이다.</li>
+<li>그 토큰으로 인증 서버의 <strong>관리자 API</strong>를 불러, 전화번호 칸에 고단가 번호를 넣은 사용자를 만든다.</li>
+<li>인증 SMS 발송 API를 불러 그 번호로 문자를 보낸다. 이 API는 가입 중인 사람이 쓰는 것이라 <strong>토큰 없이 열려 있었다.</strong></li>
+</ol>
+<p>이 순서를 계정마다 반복했다. 열쇠가 필요한 단계는 2번, 사용자를 만드는 것뿐이었다.</p>
+<p>사용자 로그인 토큰이 아니라는 건 토큰 요청 안에서 돈 SQL로 확인했다. 사용자 로그인 계열 grant는 사용자 테이블과 영구 grant 테이블을 조회하고, client credentials는 client 테이블만 조회한다. 그날 공격으로 보이는 토큰 요청 330건은 하나도 빠짐없이 client 테이블만 조회했다. 사용자 테이블은 한 번도 건드리지 않았다.</p>
+<table><thead><tr><th>구분</th><th>사용자 테이블 조회</th><th>영구 grant 조회</th><th style="text-align: right">요청 수</th></tr></thead><tbody>
+<tr><td>공격 요청</td><td>안 함</td><td>안 함</td><td style="text-align: right">330 / 330</td></tr>
+<tr><td>대조군: 사용자 로그인</td><td>함</td><td>함</td><td style="text-align: right">247</td></tr>
+<tr><td>대조군: 내부 서비스 간 호출</td><td>안 함</td><td>안 함</td><td style="text-align: right">10,385</td></tr>
+</tbody></table>
+<p>즉 공격자는 <strong>client id와 client secret을 가지고 있었다.</strong> 그럼 그 secret은 어디서 났을까.</p>
+<h3 id="secreti-saedeon-gos-rogeuin-eobsi-yeolrineun-api-munseo-peiji">secret이 새던 곳: 로그인 없이 열리는 API 문서 페이지</h3>
+<p>우리 API는 Scalar로 만든 API 문서 페이지를 띄운다. 문서 페이지에서 바로 API를 시험해 볼 수 있도록, 개발 초기에 client credentials 흐름의 <strong>secret까지 설정에 채워 넣었다.</strong> 그 페이지는 로그인 없이 열렸고, 운영 환경에서도 그랬다.</p>
+<p>페이지가 내려주던 설정은 대략 이런 모양이었다(값은 가렸다).</p>
+<pre class="giallo" style="color: #BFBDB6; background-color: #0D1017;"><code data-lang="json"><span class="giallo-l"><span style="color: #AAD94C;">&quot;ClientCredential&quot;</span><span>: {</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">  &quot;flows&quot;</span><span style="color: #BFBDB6B3;">:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">    &quot;clientCredentials&quot;</span><span style="color: #BFBDB6B3;">:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;tokenUrl&quot;</span><span style="color: #BFBDB6B3;">:</span><span style="color: #AAD94C;"> &quot;https://&lt;인증 서버&gt;/connect/token&quot;</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;clientSecret&quot;</span><span style="color: #BFBDB6B3;">:</span><span style="color: #AAD94C;"> &quot;&lt;운영 secret 평문&gt;&quot;</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;selectedScopes&quot;</span><span style="color: #BFBDB6B3;">:</span><span> [</span><span style="color: #AAD94C;">&quot;&lt;api&gt;&quot;</span><span style="color: #BFBDB6B3;">,</span><span style="color: #AAD94C;"> &quot;&lt;인증 서버 관리자 api&gt;&quot;</span><span>]</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;x-scalar-client-id&quot;</span><span style="color: #BFBDB6B3;">:</span><span style="color: #AAD94C;"> &quot;&lt;client id&gt;&quot;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>토큰 주소, client id, secret, 관리자 scope가 <strong>한 페이지에 다 있었다.</strong> 공격자는 이 페이지를 읽고 토큰을 받아 관리자 API를 부르기만 하면 됐다.</p>
+<p>솔직히 말하면 이 페이지가 확정된 경로는 아니다. 같은 권한을 가진 다른 client가 하나 더 있었고, 인증 서버는 토큰을 내줄 때 client id를 로그에 남기지 않았다. 그래서 둘 중 어느 키였는지는 끝내 가리지 못했다. 다만 인터넷에 평문으로 공개돼 있던 키는 이쪽뿐이다.</p>
+<p>이 설정은 프로젝트 첫 골격 커밋에서 들어왔다. 그 뒤 세 번의 PR이 같은 코드 블록을 고쳤지만 아무도 secret을 지적하지 않았다. 같은 골격으로 만든 다른 서비스는 한 달 전에 이 문제를 고쳤는데, 그 수정이 이쪽으로 옮겨지지 않았다.</p>
+<h3 id="sayongjado-eobsneun-tokeuni-eoddeohge-gwanrijaga-dwaessna">사용자도 없는 토큰이 어떻게 관리자가 됐나</h3>
+<p>관리자 API의 사용자 관리 엔드포인트는 "관리자 API scope가 있고, Administrator 역할이 있을 것"을 요구했다. client credentials 토큰에는 사용자가 없으니 역할도 없어야 할 것 같다. 그런데 권한 정책은 역할을 세 군데에서 찾았다.</p>
+<pre class="giallo" style="color: #BFBDB6; background-color: #0D1017;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FF8F40;">if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span> JwtClaimTypes</span><span style="color: #F29668;">.</span><span>Scope</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span> adminApiName))</span></span>
+<span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #FF8F40;">    if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;role&quot;</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;Administrator&quot;</span><span>))</span><span style="color: #FF8F40;"> return</span><span style="color: #D2A6FF;"> true</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span style="color: #FF8F40;">    if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span> ClaimTypes</span><span style="color: #F29668;">.</span><span>Role</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;Administrator&quot;</span><span>))</span><span style="color: #FF8F40;"> return</span><span style="color: #D2A6FF;"> true</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span style="color: #FF8F40;">    if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;client_role&quot;</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;Administrator&quot;</span><span>))</span><span style="color: #FF8F40;"> return</span><span style="color: #D2A6FF;"> true</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>세 번째 줄이 문제다. IdentityServer는 client에 등록된 claim을 <code>client_</code> 접두사를 붙여 토큰에 넣는다. 그래서 <strong>client 자체에 <code>role=Administrator</code>가 붙어 있으면, 사람이 아니어도 관리자로 통과한다.</strong> 서버 간 호출로 사용자를 관리하려고 붙여 둔 설정이었을 것이다. 결과적으로 그 client의 secret 한 줄이 곧 관리자 권한이었다.</p>
+<h3 id="sogdo-jehaneun-isseossneunde-wae-soyongeobseossna">속도 제한은 있었는데 왜 소용없었나</h3>
+<p>SMS 발송 API에는 속도 제한이 있었다. 같은 사용자에게 일정 시간 안에 몇 번 이상 보내면 막는다. 문제는 횟수를 <strong>사용자 레코드에</strong> 세었다는 것이다. 공격자는 번호마다 사용자를 새로 만들었으니, 모든 사용자가 늘 첫 번째 요청이었다. 속도 제한은 한 번도 걸리지 않았다.</p>
+<p>열쇠 한 줄이 두 가지를 동시에 열었다. 관리자 권한, 그리고 속도 제한을 비켜 가는 방법이다.</p>
+<h2 id="3-jeongseogeun-eoddeohge-magna">3. 정석은 어떻게 막나</h2>
+<p>SMS 펌핑 방어는 두 층으로 나눠 보는 게 편하다. <strong>문자 발송 자체를 지키는 층</strong>과, <strong>그 발송을 부를 수 있는 열쇠를 지키는 층</strong>이다. 우리는 열쇠 층이 뚫렸고, 발송 층의 속도 제한은 그 열쇠 때문에 비켜 갈 수 있었다.</p>
+<h3 id="munja-balsong-jikigi">문자 발송 지키기</h3>
+<ul>
+<li><strong>국가 제한.</strong> 서비스하지 않는 국가로는 아예 보내지 않는다. SMS 사업자 대부분이 국가 허용 목록(geo permission)을 지원한다. 가장 싸고 효과가 크다.</li>
+<li><strong>속도 제한.</strong> IP별, 전화번호별, 그리고 <strong>번호 앞자리(prefix)별</strong>로 건다. 펌핑은 같은 대역의 연속 번호를 쓰는 경우가 많아서 prefix 단위 제한이 잘 먹힌다. <strong>사용자 계정 단위로 세면 안 된다.</strong> 계정은 공격자가 얼마든지 새로 만들 수 있다.</li>
+<li><strong>전환율 감시.</strong> 인증 문자를 보낸 뒤 실제로 코드가 입력된 비율을 본다. 정상 사용자는 대부분 코드를 입력하고, 펌핑 트래픽은 거의 입력하지 않는다. 특정 국가나 대역의 전환율이 갑자기 떨어지면 경보를 울린다.</li>
+<li><strong>발송 전에 다른 확인을 먼저.</strong> 이메일 확인이나 CAPTCHA를 SMS보다 앞에 둔다. 단, 화면이 아니라 <strong>API에서</strong> 검증해야 의미가 있다.</li>
+<li><strong>번호 조회.</strong> 발송 전에 번호 유형(휴대폰인지, 가상 번호인지, 프리미엄 번호인지)을 확인한다.</li>
+<li><strong>사업자의 사기 방지 기능과 예산 상한.</strong> 주요 SMS 사업자는 펌핑 탐지 기능을 제공한다. 일일 발송량이나 금액 상한과 경보도 걸어 둔다.</li>
+</ul>
+<p>ASP.NET Core라면 속도 제한은 기본 미들웨어로 걸 수 있다.</p>
+<pre class="giallo" style="color: #BFBDB6; background-color: #0D1017;"><code data-lang="csharp"><span class="giallo-l"><span>builder</span><span style="color: #F29668;">.</span><span>Services</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">AddRateLimiter</span><span>(</span><span style="color: #59C2FF;">options</span><span style="color: #F29668;"> =&gt;</span></span>
+<span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span>    options</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">AddPolicy</span><span>(</span><span style="color: #AAD94C;">&quot;sms&quot;</span><span style="color: #BFBDB6B3;">,</span><span style="color: #59C2FF;"> context</span><span style="color: #F29668;"> =&gt;</span></span>
+<span class="giallo-l"><span>        RateLimitPartition</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">GetFixedWindowLimiter</span><span>(</span></span>
+<span class="giallo-l"><span>            context</span><span style="color: #F29668;">.</span><span>Connection</span><span style="color: #F29668;">.</span><span>RemoteIpAddress</span><span style="color: #F29668;">?.</span><span style="color: #FFB454;">ToString</span><span>()</span><span style="color: #F29668;"> ??</span><span style="color: #AAD94C;"> &quot;unknown&quot;</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #59C2FF;">            _</span><span style="color: #F29668;"> =&gt; new</span><span style="color: #59C2FF;"> FixedWindowRateLimiterOptions</span></span>
+<span class="giallo-l"><span>            {</span></span>
+<span class="giallo-l"><span>                PermitLimit</span><span style="color: #F29668;"> =</span><span style="color: #D2A6FF;"> 5</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span>                Window</span><span style="color: #F29668;"> =</span><span> TimeSpan</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">FromHours</span><span>(</span><span style="color: #D2A6FF;">1</span><span>)</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span>            }))</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span>})</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>app</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">MapPost</span><span>(</span><span style="color: #AAD94C;">&quot;/sms/verification&quot;</span><span style="color: #BFBDB6B3;">,</span><span> SendVerificationSms)</span></span>
+<span class="giallo-l"><span style="color: #F29668;">   .</span><span style="color: #FFB454;">RequireRateLimiting</span><span>(</span><span style="color: #AAD94C;">&quot;sms&quot;</span><span>)</span><span style="color: #BFBDB6B3;">;</span></span></code></pre>
+<p>IP 단위는 출발점일 뿐이다. 공격자는 IP를 쉽게 바꾸니 전화번호와 prefix 단위 제한을 함께 둔다. 이때 기준은 공격자가 만들 수 없는 것이어야 한다. 전화번호는 공격자가 확보해야 하는 자원이지만, 사용자 계정은 공짜다.</p>
+<h3 id="yeolsoe-jikigi">열쇠 지키기</h3>
+<ul>
+<li><strong>secret은 브라우저에 절대 내려보내지 않는다.</strong> 문서 페이지, 프론트엔드 번들, 설정 응답 어디에도. 브라우저에 있으면 공개된 것이다.</li>
+<li><strong>공개 client와 기밀 client를 나눈다.</strong> 브라우저 로그인(PKCE)용 client와 서버 간 호출용 client를 하나로 쓰면, 브라우저 쪽 때문에 "secret 필수" 같은 보호 장치를 꺼야 하는 일이 생긴다.</li>
+<li><strong>scope는 최소로.</strong> 서비스가 사용자 생성이나 SMS 발송까지 할 필요가 없다면 그 권한을 주지 않는다. "관리자 API 전체" 같은 scope 하나보다 사용자 조회, 사용자 생성처럼 기능별로 나눈다.</li>
+<li><strong>기계용 client에 사람용 관리자 역할을 주지 않는다.</strong> client claim으로 <code>role=Administrator</code>를 붙이면, 그 secret을 가진 누구든 관리자가 된다. 권한 정책이 client claim을 사람의 역할과 같은 자리에서 읽고 있지 않은지도 확인한다.</li>
+<li><strong>관리자 API는 인터넷에 열지 않는다.</strong> 사설망 안에 두거나 호출할 수 있는 IP를 제한한다. secret이 새도 밖에서는 부를 수 없게 된다.</li>
+<li><strong>secret 문자열 대신 증명 방식을 쓴다.</strong> mTLS나 <code>private_key_jwt</code>로 client를 인증하면, 문자열 하나가 새는 것만으로는 토큰을 받을 수 없다.</li>
+<li><strong>운영 환경의 API 문서는 기본으로 닫는다.</strong> 필요한 환경에서만 명시적으로 켠다.</li>
+<li><strong>secret 교체는 옛 값을 지울 때 끝난다.</strong> 인증 서버는 등록된 secret 중 하나만 맞아도 토큰을 내준다. 새 값을 추가하고 설정만 바꾸면 유출된 값은 계속 통한다.</li>
+<li><strong>토큰 발급 로그에 client id를 남긴다.</strong> 그래야 다음에 어느 열쇠가 쓰였는지 바로 안다.</li>
+</ul>
+<h2 id="4-uriga-han-il">4. 우리가 한 일</h2>
+<h3 id="nocul-gyeongroreul-meonjeo-magassda">노출 경로를 먼저 막았다</h3>
+<p>처음에는 secret부터 바꿨다. 그런데 새 값도 <strong>그 페이지에 그대로 실려 나가고 있었다.</strong> 몇 시간 만에 새 secret이 다시 공개된 것이다. 순서를 바꿔서 다시 했다.</p>
+<ol>
+<li>문서 페이지 설정에서 secret을 싣는 코드를 지우고 핫픽스로 배포했다.</li>
+<li>로그인 없이 운영 페이지를 요청해서 <code>clientSecret</code> 필드가 사라진 것을 확인했다.</li>
+<li>그다음에 <strong>노출된 적 없는 값으로</strong> secret을 다시 바꿨다.</li>
+</ol>
+<p>교훈은 단순하다. <strong>새는 구멍을 막기 전에 바꾼 secret은 바꾼 게 아니다.</strong></p>
+<h3 id="dasi-saenggiji-anhge-teseuteureul-butyeossda">다시 생기지 않게 테스트를 붙였다</h3>
+<p>설정 코드를 리뷰해서는 이 문제를 잡지 못했다. 세 번의 PR이 그 블록을 지나쳤다. 그래서 설정이 아니라 <strong>실제로 렌더링된 페이지를 검사하는</strong> 회귀 테스트를 넣었다. 테스트 서버로 문서 페이지를 요청하고, 응답에 <code>clientSecret</code>이 없는지 본다. 누가 나중에 편의상 secret을 다시 넣어도 이 테스트가 깨진다.</p>
+<h3 id="unyeong-hwangyeongeseo-munseo-peijireul-dadassda">운영 환경에서 문서 페이지를 닫았다</h3>
+<p>secret을 지워도 운영에서 API 문서가 공개돼 있을 이유는 없다. 환경별 스위치를 두고, 값이 없으면 문서와 OpenAPI 명세 경로가 404를 내도록 했다. 개발과 검증 환경에서만 명시적으로 켠다.</p>
+<h3 id="gateun-moyangyi-dareun-gumeongdo-cajassda">같은 모양의 다른 구멍도 찾았다</h3>
+<p>조사하면서 비슷한 것이 몇 개 더 나왔다. 외부 메시징 플랫폼의 토큰과 app secret을 HTTP 응답에 싣던 곳이 있어서 같이 막았다. 다른 문서 페이지에 남아 있던 secret도 정리했다. 그 메시징 토큰이 실제로 악용됐는지는 플랫폼이 보내 주는 발송 상태 webhook과 우리 발송 기록을 대조해서 확인했고, 몰아서 보낸 흔적은 없었다.</p>
+<h3 id="injeung-seobeo-jjog-sms-balsongdo-gocyeossda">인증 서버 쪽 SMS 발송도 고쳤다</h3>
+<p>이번 공격이 통한 데에는 SMS 발송 API 쪽 사정도 컸다. 그래서 인증 서버 쪽에서도 발송 경로를 고쳤다. 앞에서 정리한 정석 방어와 그대로 겹친다.</p>
+<ul>
+<li><strong>SMS 발송에 토큰을 요구한다.</strong> 익명으로는 더 이상 부를 수 없다. 사용자 토큰은 자기 번호에만 보낼 수 있다.</li>
+<li><strong>사용자 단위가 아닌 상한을 건다.</strong> 전체, 국가, IP 단위로 발송량 상한을 둔다. 사용자를 새로 만들어도 이 상한은 피할 수 없다.</li>
+<li><strong>수신 국가를 제한한다.</strong> SMS 사업자 콘솔에서 서비스하는 국가로만 보내도록 막았다.</li>
+<li><strong>문자 본문을 요청에서 받지 않는다.</strong> 예전에는 요청의 앱 이름이 문자 본문에 그대로 들어갔다. 이제는 무시한다.</li>
+</ul>
+<h3 id="yeolsoeneun-hubo-duleul-modu-gyoce-daesangeuro-jabassda">열쇠는 후보 둘을 모두 교체 대상으로 잡았다</h3>
+<p>어느 키였는지 로그로 가릴 수 없었으니, 후보 두 개를 모두 교체 대상으로 잡았다. 이 일을 계기로 인증 서버 쪽 이벤트 로그와 HTTP 로그도 켜야 할 목록에 올렸다.</p>
+<h2 id="5-jeongri">5. 정리</h2>
+<ul>
+<li><strong>SMS 펌핑은 침입이 아니라 과금 구조를 노린다.</strong> 에러도 없고 응답은 전부 200이라, 비용이나 전환율을 보고 있지 않으면 모른다.</li>
+<li><strong>문자 발송 쪽 방어(국가 제한, 속도 제한, 전환율 감시)와 열쇠 쪽 방어(secret 비공개, client 분리, 최소 scope)는 따로 필요하다.</strong> 화면에 CAPTCHA를 달아도 관리자 API를 직접 부르면 소용없다.</li>
+<li><strong>속도 제한은 공격자가 만들 수 없는 것을 기준으로 센다.</strong> 사용자 계정 단위 제한은 계정을 새로 만드는 순간 사라진다.</li>
+<li><strong>기계용 client의 관리자 역할은 secret을 관리자 비밀번호로 만든다.</strong> 사람이 없는 토큰이 사람의 권한을 갖지 않게 한다.</li>
+<li><strong>익명 문서 페이지는 설정을 그대로 내보낸다.</strong> 개발 편의로 채운 값이 운영에 그대로 나간다.</li>
+<li><strong>한 곳에서 고친 패턴은 같은 골격의 다른 곳에도 있다.</strong> 고칠 때 형제 저장소도 같이 찾아야 한다.</li>
+<li><strong>로그가 없으면 원인을 확정할 수 없다.</strong> client id 한 줄이 없어서 두 키 중 어느 쪽인지 끝내 가리지 못했다.</li>
+<li><strong>노출 경로를 먼저 막고, 그다음에 바꾸고, 옛 값을 지운다.</strong> 순서가 틀리면 교체는 의미가 없다.</li>
+</ul>
+<p>SMS 펌핑 자체에 대한 자료는 <a rel="external" href="https://www.group-ib.com/blog/sms-pumping/">Group-IB</a>, <a rel="external" href="https://cybelangel.com/blog/sms-pumping-fraud-telecom-attack/">CybelAngel</a>, <a rel="external" href="https://ncsc.gov.ie/pdfs/2506120143_SMS_Pumping.pdf">아일랜드 NCSC 안내문</a>이 잘 정리돼 있다.</p>
+
+          </div>
+        </article>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+
+  
+  <section class="modal" id="search-modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Search</p>
+      </header>
+      <section class="modal-card-body">
+        <div class="field mb-2">
+          <div class="control">
+            <input class="input" id="search" placeholder="Search this website." type="search" />
+          </div>
+        </div>
+        <div class="search-results">
+          <div class="search-results__items"></div>
+        </div>
+      </section>
+    </div>
+    <button aria-label="close" class="modal-close is-large"></button>
+  </section>
+  
+
+
+  
+
+
+
+  
+
+
+
+  
+  <footer class="footer py-4">
+    <div class="content has-text-centered">
+      <p>
+        Built with
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-code"></i>
+          </span>
+          <span>code</span>
+        </span>
+        and
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-heart"></i>
+          </span>
+          <span>love</span>
+        </span>
+      </p>
+      <p>
+        Powered by
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-power-off"></i>
+          </span>
+          <span>zola</span>
+        </span>
+      </p>
+    </div>
+  </footer>
+  
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/galleria@1.6.1/dist/galleria.min.js" integrity="sha384-QSfwGT8/EU536DKdtyP2D6SLlh8zBaZ0cVkwfrwhqzIU9VCfJT00CLVP5t+HAiYg" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/galleria@1.6.1/dist/themes/folio/galleria.folio.min.js" integrity="sha384-DwpKI+deZB267+hPKwiOIc5Y2GKsVL0mR6hgz7GgIu7AgAMYqJwcJKY1YBNfhWcY" crossorigin="anonymous"></script>
+  
+  
+  
+  
+  <script src="https://emptyfridge.dev/elasticlunr.min.js"></script>
+  <script src="https://emptyfridge.dev/search_index.ko.js"></script><script src="https://emptyfridge.dev/js/site.js"></script>
+
+  
+
+
+
+
+
+  
+<script>
+  (function () {
+    const currentPath = window.location.pathname || "/";
+    const currentSearch = window.location.search || "";
+    const currentHash = window.location.hash || "";
+    const isKorean = currentPath === "/ko" || currentPath.startsWith("/ko/");
+
+    const brand = document.querySelector(".navbar-brand .navbar-item.is-size-5.has-text-weight-bold");
+    if (brand && !brand.textContent.trim()) {
+      brand.textContent = "Doosan's Blog";
+    }
+    if (brand && isKorean) {
+      brand.href = "/ko/";
+    }
+
+    const navEnd = document.querySelector(".navbar-end");
+    if (!navEnd) {
+      return;
+    }
+
+    const targetPath = isKorean
+      ? (currentPath.replace(/^\/ko(?=\/|$)/, "") || "/")
+      : (currentPath === "/" ? "/ko" : "/ko" + currentPath);
+
+    const toggle = document.createElement("a");
+    toggle.className = "navbar-item language-toggle";
+    toggle.href = targetPath + currentSearch + currentHash;
+    toggle.title = isKorean ? "Switch to English" : "Switch to Korean";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.innerHTML = [
+      '<span class="icon"><i class="fas fa-language" aria-hidden="true"></i></span>',
+      '<span class="language-toggle__label">',
+      isKorean ? "EN" : "KO",
+      "</span>"
+    ].join("");
+
+    const searchItem = document.getElementById("nav-search");
+    navEnd.insertBefore(toggle, searchItem || null);
+  })();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <meta content="#ffffff" name="theme-color" />
+  <meta content="#da532c" name="msapplication-TileColor" />
+
+  
+  <link href='&#x2F;icons&#x2F;site.webmanifest' rel="manifest" />
+  
+  
+  <link color="#5bbad5" href='&#x2F;icons&#x2F;safari-pinned-tab.svg' rel="mask-icon" />
+  
+  
+  <link href='&#x2F;icons&#x2F;favicon-16x16.png' rel="icon" sizes="16x16" type="image/png" />
+  
+  
+  <link href='&#x2F;icons&#x2F;favicon-32x32.png' rel="icon" sizes="32x32" type="image/png" />
+  
+  
+  <link href='&#x2F;icons&#x2F;apple-touch-icon.png' rel="apple-touch-icon" sizes="180x180" />
+  
+
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galleria@1.6.1/dist/themes/folio/galleria.folio.min.css" integrity="sha384-+rY0QD+LRnTOquDMzGa9lXU6jIwdiQuwCJQ2cdcW0qeP/0UbjQCZlXnRsUMA+9pH" crossorigin="anonymous">
+  
+
+  
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1.9.1/css/academicons.min.css" integrity="sha384-FIue+PI4SsI9XfHCz8dBLg33b0c1fMJgNU3X//L26FYbGnlSEfWmNT7zgWc2N9b6" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css" integrity="sha256-AbA177XfpSnFEvgpYu1jMygiLabzPCJCRIBtR5jGc0k=" crossorigin="anonymous">
+  <link href="https://emptyfridge.dev/deep-thought.css" rel="stylesheet" />
+  
+<link href="https://emptyfridge.dev/code-highlighting.css" rel="stylesheet" />
+<style>
+  .language-toggle {
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .language-toggle .language-toggle__label {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .navbar-brand .navbar-item.is-size-5.has-text-weight-bold:empty::before {
+    content: "Doosan's Blog";
+  }
+</style>
+
+
+  <title>
+    
+Doosan&#x27;s Blog | SMS Pumping: How a Public API Docs Page Became an SMS Bill
+
+  </title>
+
+  
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-L4HFLS5S5C"></script>
+  <script type="text/javascript">
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag("js", new Date());
+    gtag("config", "G-L4HFLS5S5C");
+  </script>
+  
+  
+
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/katex.min.css" integrity="sha384-R4558gYOUz8mP9YWpZJjofhk+zx0AS11p36HnD2ZKj/6JR5z27gSSULCNHIRReVs" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/katex.min.js" integrity="sha384-z1fJDqw8ZApjGO3/unPWUPsIymfsJmyrDVWC8Tv/a1HeOtGmkwNd/7xUS0Xcnvsx" crossorigin="anonymous"></script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/contrib/mathtex-script-type.min.js" integrity="sha384-jiBVvJ8NGGj5n7kJaiWwWp9AjC+Yh8rhZY3GtAX8yU28azcLgoRo4oukO87g7zDT" crossorigin="anonymous"></script>
+  
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/contrib/auto-render.min.js" integrity="sha384-+XBljXPPiv+OzfbB3cVmLHf4hdUFHlWNZN5spNQ7rmHTXpd7WvJum6fIACpNNfIR" crossorigin="anonymous"></script>
+  
+  
+</head>
+
+<body class="has-background-white">
+  <nav aria-label="section navigation" class="navbar is-light" role="navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item is-size-5 has-text-weight-bold" href="https:&#x2F;&#x2F;emptyfridge.dev">Doosan&#x27;s Blog</a>
+        <a aria-expanded="false" aria-label="menu" class="navbar-burger burger" data-target="navMenu" role="button">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="navbar-menu" id="navMenu">
+        <div class="navbar-end has-text-centered">
+          
+          
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev">
+            Home
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;cs">
+            CS
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;data_structure">
+            DS
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;algorithm">
+            Algo
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;rust">
+            Rust
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;csharp">
+            C#
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;projects">
+            Toy Projects
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;docker">
+            Docker
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;commands">
+            Commands
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;rabbitmq">
+            RabbitMQ
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;azure">
+            Azure
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;security">
+            Security
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;tags">
+            Tags
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https:&#x2F;&#x2F;emptyfridge.dev&#x2F;categories">
+            Categories
+          </a>
+          
+          
+          
+          
+          
+          <a class="navbar-item" id="nav-search" title="Search" data-target="#search-modal">
+            <span class="icon">
+              <i class="fas fa-search"></i>
+            </span>
+          </a>
+          <a class="navbar-item" id="dark-mode" title="Switch to dark theme">
+            <span class="icon">
+              <i class="fas fa-adjust"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  
+  
+
+  
+<section class="section">
+  <div class="container">
+    <div class="columns">
+      <div class="column is-8 is-offset-2">
+        <article class="box">
+          <h1 class="title">
+            SMS Pumping: How a Public API Docs Page Became an SMS Bill
+          </h1>
+          <p class="subtitle"></p>
+          <div class="columns is-multiline is-gapless">
+            <div class="column is-8">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="fas fa-user"></i>
+  </span>
+  <span>Doosan published on</span>
+  <span class="icon">
+    <i class="far fa-calendar-alt"></i>
+  </span>
+  <span><time datetime="2026-11-04">November 04, 2026</time></span>
+</span>
+
+            </div>
+            <div class="column is-4 has-text-right-desktop">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="far fa-clock"></i>
+  </span>
+  <span>11 min,</span>
+  <span class="icon">
+    <i class="fas fa-pencil-alt"></i>
+  </span>
+  <span>2127 words</span>
+</span>
+
+            </div>
+            <div class="column">
+              
+              
+<p>
+  Categories:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/categories/post/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-cube"></i>
+      </span>
+      <span>post</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+            <div class="column has-text-right-desktop">
+              
+              
+<p>
+  Tags:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/security/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>security</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/sms/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>sms</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/fraud/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>fraud</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/oauth/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>oauth</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/asp-net/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>asp.net</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://emptyfridge.dev/tags/incident/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>incident</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+          </div>
+          <div class="content mt-2">
+            <p>On November 4, 2026, about 1,000 bot accounts signed up in ten minutes and several hundred verification texts went out. The accounts were random ten-letter <code>@gmail.com</code> addresses, and nobody ever logged into them. The attacker did not want the accounts. They wanted <strong>the texts to be sent.</strong></p>
+<p>This post covers what the attack was, how it got in, how it is usually stopped, and what we actually did.</p>
+<h2 id="1-the-attack-sms-pumping">1. The attack: SMS pumping</h2>
+<p><strong>SMS pumping</strong> (SMS toll fraud, or AIT: Artificially Inflated Traffic) abuses the billing model of any service that sends verification texts.</p>
+<ol>
+<li>The attacker gets hold of a range of numbers in a country with expensive SMS termination, or works with the carrier that terminates them.</li>
+<li>They push those numbers into any flow that <strong>lets anyone trigger a text</strong>: sign-up, password reset, login OTP.</li>
+<li>Every time we pay our SMS provider for a message, the terminating carrier takes a fee, and the attacker gets a cut of it.</li>
+</ol>
+<p>The attacker never has to break into anything or steal data. They only have to call a normal feature, normally, many times. That is why ordinary intrusion detection rarely sees it. There are no errors. Every response is a 200.</p>
+<p>Per-message cost varies by country. Roughly (security vendors' estimates):</p>
+<table><thead><tr><th>Item</th><th style="text-align: right">Per message</th></tr></thead><tbody>
+<tr><td>What we pay for the SMS</td><td style="text-align: right">$0.05–0.50</td></tr>
+<tr><td>Terminating carrier's share</td><td style="text-align: right">$0.05–0.20</td></tr>
+<tr><td>Attacker's share</td><td style="text-align: right">Part of the carrier's share</td></tr>
+</tbody></table>
+<p>Ours was a few hundred messages, so the bill was small. But the sequence was <strong>reconnaissance → ten minutes of sending → several days of checking that the token still worked.</strong> It is safer to read that as a test run before the real one.</p>
+<h2 id="2-how-it-gets-in">2. How it gets in</h2>
+<h3 id="the-usual-path">The usual path</h3>
+<p>The most common entry is a public sign-up form. A bot hits the form, or the API behind it, and puts expensive numbers in the phone field. A CAPTCHA on the form does nothing if the bot <strong>calls the API directly and skips the form.</strong></p>
+<h3 id="our-case-not-the-form-but-an-admin-api">Our case: not the form, but an admin API</h3>
+<p>The logs showed the attacker never used the sign-up form. Instead:</p>
+<ol>
+<li>They got a token with the OAuth <strong>client credentials</strong> grant. That grant is for server-to-server calls, not user login.</li>
+<li>With that token they called the identity server's <strong>admin API</strong> and created a user whose phone number was one of their expensive numbers.</li>
+<li>They called the verification SMS endpoint to text that number. That endpoint serves people who are still signing up, so it was <strong>open without a token.</strong></li>
+</ol>
+<p>They repeated this for every account. Only step 2, creating the user, needed the key.</p>
+<p>We confirmed it was not a user token from the SQL that ran inside each token request. User-login grants read the user table and the persisted-grant table. Client credentials reads only the client tables. Every one of the 330 token requests that belonged to the attack read only the client tables. None touched the user table.</p>
+<table><thead><tr><th></th><th>Reads user table</th><th>Reads persisted grants</th><th style="text-align: right">Requests</th></tr></thead><tbody>
+<tr><td>Attack requests</td><td>No</td><td>No</td><td style="text-align: right">330 / 330</td></tr>
+<tr><td>Control: user login</td><td>Yes</td><td>Yes</td><td style="text-align: right">247</td></tr>
+<tr><td>Control: internal service-to-service</td><td>No</td><td>No</td><td style="text-align: right">10,385</td></tr>
+</tbody></table>
+<p>So the attacker <strong>had a client id and a client secret.</strong> Where did the secret come from?</p>
+<h3 id="where-the-secret-leaked-an-api-docs-page-that-needed-no-login">Where the secret leaked: an API docs page that needed no login</h3>
+<p>Our API serves an API reference page built with Scalar. Early in development, to let people try the API straight from the docs, someone filled in the client credentials flow <strong>including the secret.</strong> The page opened without login, in production too.</p>
+<p>The configuration the page served looked roughly like this (values hidden):</p>
+<pre class="giallo" style="color: #BFBDB6; background-color: #0D1017;"><code data-lang="json"><span class="giallo-l"><span style="color: #AAD94C;">&quot;ClientCredential&quot;</span><span>: {</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">  &quot;flows&quot;</span><span style="color: #BFBDB6B3;">:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">    &quot;clientCredentials&quot;</span><span style="color: #BFBDB6B3;">:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;tokenUrl&quot;</span><span style="color: #BFBDB6B3;">:</span><span style="color: #AAD94C;"> &quot;https://&lt;identity server&gt;/connect/token&quot;</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;clientSecret&quot;</span><span style="color: #BFBDB6B3;">:</span><span style="color: #AAD94C;"> &quot;&lt;production secret, plain text&gt;&quot;</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;selectedScopes&quot;</span><span style="color: #BFBDB6B3;">:</span><span> [</span><span style="color: #AAD94C;">&quot;&lt;api&gt;&quot;</span><span style="color: #BFBDB6B3;">,</span><span style="color: #AAD94C;"> &quot;&lt;identity admin api&gt;&quot;</span><span>]</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #39BAE6;">      &quot;x-scalar-client-id&quot;</span><span style="color: #BFBDB6B3;">:</span><span style="color: #AAD94C;"> &quot;&lt;client id&gt;&quot;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>Token URL, client id, secret and admin scope, <strong>all on one page.</strong> The attacker only had to read it, get a token, and call the admin API.</p>
+<p>To be honest, this page is not a confirmed path. There was a second client with the same rights, and the identity server did not log the client id when it issued a token. We never managed to tell which key was used. But this was the only one published in plain text on the internet.</p>
+<p>The setting came in with the project's first scaffolding commit. Three later PRs edited the same block, and no review mentioned the secret. Another service built from the same scaffolding had fixed this exact problem a month earlier. The fix was never carried over.</p>
+<h3 id="how-a-token-with-no-user-became-an-administrator">How a token with no user became an administrator</h3>
+<p>The admin API's user management endpoints required "the admin API scope, and the Administrator role." A client credentials token has no user, so you would expect it to have no role either. But the authorization policy looked for the role in three places.</p>
+<pre class="giallo" style="color: #BFBDB6; background-color: #0D1017;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FF8F40;">if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span> JwtClaimTypes</span><span style="color: #F29668;">.</span><span>Scope</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span> adminApiName))</span></span>
+<span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #FF8F40;">    if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;role&quot;</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;Administrator&quot;</span><span>))</span><span style="color: #FF8F40;"> return</span><span style="color: #D2A6FF;"> true</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span style="color: #FF8F40;">    if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span> ClaimTypes</span><span style="color: #F29668;">.</span><span>Role</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;Administrator&quot;</span><span>))</span><span style="color: #FF8F40;"> return</span><span style="color: #D2A6FF;"> true</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span style="color: #FF8F40;">    if</span><span> (context</span><span style="color: #F29668;">.</span><span>User</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">HasClaim</span><span>(</span><span style="color: #59C2FF;">c</span><span style="color: #F29668;"> =&gt;</span><span> c</span><span style="color: #F29668;">.</span><span>Type</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;client_role&quot;</span><span style="color: #F29668;"> &amp;&amp;</span><span> c</span><span style="color: #F29668;">.</span><span>Value</span><span style="color: #F29668;"> ==</span><span style="color: #AAD94C;"> &quot;Administrator&quot;</span><span>))</span><span style="color: #FF8F40;"> return</span><span style="color: #D2A6FF;"> true</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>The third line is the problem. IdentityServer puts a client's registered claims into its tokens with a <code>client_</code> prefix. So <strong>if the client itself carries <code>role=Administrator</code>, it passes as an administrator without any person involved.</strong> The setting was presumably added so a backend could manage users. The result was that one line of that client's secret was administrator access.</p>
+<h3 id="why-the-rate-limit-did-not-help">Why the rate limit did not help</h3>
+<p>The SMS endpoint did have a rate limit: more than a few sends to the same user within a window were blocked. The problem was that it counted <strong>on the user record.</strong> The attacker created a new user for every number, so every user was always on their first request. The limit never fired.</p>
+<p>One leaked key opened two doors at once: administrator access, and a way around the rate limit.</p>
+<h2 id="3-how-it-is-usually-stopped">3. How it is usually stopped</h2>
+<p>It helps to split SMS pumping defence into two layers: <strong>protecting the sending itself</strong>, and <strong>protecting the keys that can trigger a send.</strong> Our key layer failed, and that key let the attacker walk around the rate limit in the sending layer.</p>
+<h3 id="protecting-the-sending">Protecting the sending</h3>
+<ul>
+<li><strong>Country restrictions.</strong> Do not send to countries you do not serve. Most SMS providers support a country allowlist (geo permissions). It is the cheapest and most effective control.</li>
+<li><strong>Rate limits.</strong> Per IP, per phone number, and <strong>per number prefix.</strong> Pumping often uses consecutive numbers from one range, so prefix limits work well. <strong>Do not count per user account.</strong> The attacker can create as many accounts as they like.</li>
+<li><strong>Conversion monitoring.</strong> Track the share of sent codes that are actually entered. Real users mostly enter them. Pumped traffic almost never does. Alert when a country's or a range's conversion suddenly drops.</li>
+<li><strong>Another check before the text.</strong> Put email verification or a CAPTCHA before the SMS. It only counts if the <strong>API</strong> enforces it, not just the form.</li>
+<li><strong>Number lookup.</strong> Check the line type before sending: mobile, virtual, premium.</li>
+<li><strong>Provider fraud controls and spend caps.</strong> Major SMS providers offer pumping detection. Set daily volume or spend limits, with alerts.</li>
+</ul>
+<p>In ASP.NET Core the built-in middleware covers rate limiting:</p>
+<pre class="giallo" style="color: #BFBDB6; background-color: #0D1017;"><code data-lang="csharp"><span class="giallo-l"><span>builder</span><span style="color: #F29668;">.</span><span>Services</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">AddRateLimiter</span><span>(</span><span style="color: #59C2FF;">options</span><span style="color: #F29668;"> =&gt;</span></span>
+<span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span>    options</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">AddPolicy</span><span>(</span><span style="color: #AAD94C;">&quot;sms&quot;</span><span style="color: #BFBDB6B3;">,</span><span style="color: #59C2FF;"> context</span><span style="color: #F29668;"> =&gt;</span></span>
+<span class="giallo-l"><span>        RateLimitPartition</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">GetFixedWindowLimiter</span><span>(</span></span>
+<span class="giallo-l"><span>            context</span><span style="color: #F29668;">.</span><span>Connection</span><span style="color: #F29668;">.</span><span>RemoteIpAddress</span><span style="color: #F29668;">?.</span><span style="color: #FFB454;">ToString</span><span>()</span><span style="color: #F29668;"> ??</span><span style="color: #AAD94C;"> &quot;unknown&quot;</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span style="color: #59C2FF;">            _</span><span style="color: #F29668;"> =&gt; new</span><span style="color: #59C2FF;"> FixedWindowRateLimiterOptions</span></span>
+<span class="giallo-l"><span>            {</span></span>
+<span class="giallo-l"><span>                PermitLimit</span><span style="color: #F29668;"> =</span><span style="color: #D2A6FF;"> 5</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span>                Window</span><span style="color: #F29668;"> =</span><span> TimeSpan</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">FromHours</span><span>(</span><span style="color: #D2A6FF;">1</span><span>)</span><span style="color: #BFBDB6B3;">,</span></span>
+<span class="giallo-l"><span>            }))</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"><span>})</span><span style="color: #BFBDB6B3;">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>app</span><span style="color: #F29668;">.</span><span style="color: #FFB454;">MapPost</span><span>(</span><span style="color: #AAD94C;">&quot;/sms/verification&quot;</span><span style="color: #BFBDB6B3;">,</span><span> SendVerificationSms)</span></span>
+<span class="giallo-l"><span style="color: #F29668;">   .</span><span style="color: #FFB454;">RequireRateLimiting</span><span>(</span><span style="color: #AAD94C;">&quot;sms&quot;</span><span>)</span><span style="color: #BFBDB6B3;">;</span></span></code></pre>
+<p>Per-IP is only a start. Attackers change IPs easily, so add per-number and per-prefix limits. Count by something the attacker cannot mint. A phone number is a resource they have to acquire. A user account is free.</p>
+<h3 id="protecting-the-keys">Protecting the keys</h3>
+<ul>
+<li><strong>Never send a secret to a browser.</strong> Not in a docs page, not in a frontend bundle, not in a config response. If it is in the browser, it is public.</li>
+<li><strong>Separate public and confidential clients.</strong> Use one client for browser login (PKCE) and another for server-to-server calls. Sharing one forces you to switch off protections like "secret required" for the browser's sake.</li>
+<li><strong>Minimal scopes.</strong> If a service does not need to create users or send texts, do not grant it that. Split one "whole admin API" scope into per-function scopes such as user read and user create.</li>
+<li><strong>Do not give machine clients a human administrator role.</strong> A client claim of <code>role=Administrator</code> makes anyone holding that secret an administrator. Also check that your authorization policy does not read client claims in the same place as a person's roles.</li>
+<li><strong>Keep admin APIs off the internet.</strong> Put them on a private network or restrict caller IPs. Then a leaked secret is useless from outside.</li>
+<li><strong>Prove possession instead of sending a string.</strong> Authenticate clients with mTLS or <code>private_key_jwt</code>, and a leaked string alone is not enough to get a token.</li>
+<li><strong>Close API docs in production by default.</strong> Turn them on explicitly only where needed.</li>
+<li><strong>A rotation ends when the old value is deleted.</strong> An identity server issues a token if any registered secret matches. Adding a new value and updating config leaves the leaked one working.</li>
+<li><strong>Log the client id on every token issued.</strong> Then next time you know at once which key was used.</li>
+</ul>
+<h2 id="4-what-we-did">4. What we did</h2>
+<h3 id="close-the-leak-first">Close the leak first</h3>
+<p>We started by rotating the secret. But the new value was <strong>being served on the same page.</strong> Within hours the new secret was public again. So we did it again, in the right order.</p>
+<ol>
+<li>Removed the code that put the secret in the docs page config and shipped it as a hotfix.</li>
+<li>Requested the production page anonymously and confirmed the <code>clientSecret</code> field was gone.</li>
+<li>Only then rotated the secret again, <strong>to a value that had never been exposed.</strong></li>
+</ol>
+<p>The lesson is simple: <strong>a secret rotated before the leak is closed is not rotated.</strong></p>
+<h3 id="add-a-test-so-it-cannot-come-back">Add a test so it cannot come back</h3>
+<p>Reviewing the configuration code did not catch this. Three PRs walked past that block. So we added a regression test that checks <strong>the rendered page, not the configuration.</strong> It requests the docs page from a test server and asserts the response has no <code>clientSecret</code>. If someone puts a secret back later for convenience, the test fails.</p>
+<h3 id="close-the-docs-in-production">Close the docs in production</h3>
+<p>Even without the secret, there is no reason for production API docs to be public. We added a per-environment switch. When it is not set, the docs and the OpenAPI document return 404. Development and test environments turn it on explicitly.</p>
+<h3 id="look-for-the-same-shape-elsewhere">Look for the same shape elsewhere</h3>
+<p>The investigation turned up a few similar holes. One endpoint returned an external messaging platform's token and app secret in HTTP responses, and we closed it too. A secret left in another docs page was cleaned up. To check whether that messaging token had actually been abused, we matched the delivery-status webhooks the platform sends against our own send records. There was no sign of bulk sending.</p>
+<h3 id="fix-the-sms-sending-on-the-identity-server-too">Fix the SMS sending on the identity server too</h3>
+<p>The SMS endpoint's own weaknesses were a big part of why this worked, so the identity server's sending path was fixed as well. It lines up with the standard defences above.</p>
+<ul>
+<li><strong>Sending an SMS requires a token.</strong> It can no longer be called anonymously. A user token may only send to its own number.</li>
+<li><strong>Caps that are not per user.</strong> Global, per-country and per-IP send caps. Creating new users does not get around them.</li>
+<li><strong>Destination countries are restricted.</strong> The SMS provider's console now only allows the countries the service operates in.</li>
+<li><strong>The message body no longer comes from the request.</strong> The app name in the request used to go straight into the text. It is now ignored.</li>
+</ul>
+<h3 id="treat-both-candidate-keys-as-compromised">Treat both candidate keys as compromised</h3>
+<p>Since the logs could not tell which key was used, both candidates went on the rotation list. Turning on the identity server's event log and HTTP log went on the list as well.</p>
+<h2 id="5-summary">5. Summary</h2>
+<ul>
+<li><strong>SMS pumping targets billing, not systems.</strong> No errors, every response a 200. If you are not watching cost or conversion, you will not see it.</li>
+<li><strong>Sending-side defences (country limits, rate limits, conversion monitoring) and key-side defences (no secrets in public, separate clients, minimal scopes) are both needed.</strong> A CAPTCHA on the form does nothing when someone calls the admin API directly.</li>
+<li><strong>Rate-limit by something the attacker cannot create.</strong> A per-account limit disappears the moment a new account is made.</li>
+<li><strong>An administrator role on a machine client turns its secret into an admin password.</strong> A token with no person behind it should not carry a person's authority.</li>
+<li><strong>An anonymous docs page publishes its configuration.</strong> Values filled in for developer convenience go straight to production.</li>
+<li><strong>A pattern fixed in one place exists in others built from the same scaffolding.</strong> When you fix it, look at the sibling repositories too.</li>
+<li><strong>Without logs you cannot confirm the cause.</strong> One missing client id line meant we never knew which of two keys was used.</li>
+<li><strong>Close the leak, then rotate, then delete the old value.</strong> In the wrong order, rotation means nothing.</li>
+</ul>
+<p>For more on SMS pumping itself, <a rel="external" href="https://www.group-ib.com/blog/sms-pumping/">Group-IB</a>, <a rel="external" href="https://cybelangel.com/blog/sms-pumping-fraud-telecom-attack/">CybelAngel</a> and the <a rel="external" href="https://ncsc.gov.ie/pdfs/2506120143_SMS_Pumping.pdf">Irish NCSC advisory</a> are good references.</p>
+
+          </div>
+        </article>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+
+  
+  <section class="modal" id="search-modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Search</p>
+      </header>
+      <section class="modal-card-body">
+        <div class="field mb-2">
+          <div class="control">
+            <input class="input" id="search" placeholder="Search this website." type="search" />
+          </div>
+        </div>
+        <div class="search-results">
+          <div class="search-results__items"></div>
+        </div>
+      </section>
+    </div>
+    <button aria-label="close" class="modal-close is-large"></button>
+  </section>
+  
+
+
+  
+
+
+
+  
+
+
+
+  
+  <footer class="footer py-4">
+    <div class="content has-text-centered">
+      <p>
+        Built with
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-code"></i>
+          </span>
+          <span>code</span>
+        </span>
+        and
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-heart"></i>
+          </span>
+          <span>love</span>
+        </span>
+      </p>
+      <p>
+        Powered by
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-power-off"></i>
+          </span>
+          <span>zola</span>
+        </span>
+      </p>
+    </div>
+  </footer>
+  
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/galleria@1.6.1/dist/galleria.min.js" integrity="sha384-QSfwGT8/EU536DKdtyP2D6SLlh8zBaZ0cVkwfrwhqzIU9VCfJT00CLVP5t+HAiYg" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/galleria@1.6.1/dist/themes/folio/galleria.folio.min.js" integrity="sha384-DwpKI+deZB267+hPKwiOIc5Y2GKsVL0mR6hgz7GgIu7AgAMYqJwcJKY1YBNfhWcY" crossorigin="anonymous"></script>
+  
+  
+  
+  
+  <script src="https://emptyfridge.dev/elasticlunr.min.js"></script>
+  <script src="https://emptyfridge.dev/search_index.en.js"></script><script src="https://emptyfridge.dev/js/site.js"></script>
+
+  
+
+
+
+
+
+  
+<script>
+  (function () {
+    const currentPath = window.location.pathname || "/";
+    const currentSearch = window.location.search || "";
+    const currentHash = window.location.hash || "";
+    const isKorean = currentPath === "/ko" || currentPath.startsWith("/ko/");
+
+    const brand = document.querySelector(".navbar-brand .navbar-item.is-size-5.has-text-weight-bold");
+    if (brand && !brand.textContent.trim()) {
+      brand.textContent = "Doosan's Blog";
+    }
+    if (brand && isKorean) {
+      brand.href = "/ko/";
+    }
+
+    const navEnd = document.querySelector(".navbar-end");
+    if (!navEnd) {
+      return;
+    }
+
+    const targetPath = isKorean
+      ? (currentPath.replace(/^\/ko(?=\/|$)/, "") || "/")
+      : (currentPath === "/" ? "/ko" : "/ko" + currentPath);
+
+    const toggle = document.createElement("a");
+    toggle.className = "navbar-item language-toggle";
+    toggle.href = targetPath + currentSearch + currentHash;
+    toggle.title = isKorean ? "Switch to English" : "Switch to Korean";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.innerHTML = [
+      '<span class="icon"><i class="fas fa-language" aria-hidden="true"></i></span>',
+      '<span class="language-toggle__label">',
+      isKorean ? "EN" : "KO",
+      "</span>"
+    ].join("");
+
+    const searchItem = document.getElementById("nav-search");
+    navEnd.insertBefore(toggle, searchItem || null);
+  })();
+</script>
+
+</body>
+
+</html>
